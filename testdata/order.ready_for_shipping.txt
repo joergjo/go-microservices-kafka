@@ -1,0 +1,1 @@
+msg1:{ "id": "XYZ00000003", "name": "order.ready_for_shipping", "timestamp": "2023-03-20T12:34:56Z", "body": { "orderId": "ABC1234567890", "warehouseId": "WHS1234567890" } }
