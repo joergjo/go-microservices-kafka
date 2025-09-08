@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
+	"github.com/google/uuid"
 )
 
 func main() {
@@ -92,6 +94,20 @@ func order(p *kafka.Producer) http.HandlerFunc {
 			return
 		}
 		defer r.Body.Close()
+		o, err := validatePayload(body)
+		if err != nil {
+			slog.Error("unmarshal order", "error", err)
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(err.Error()))
+			return
+		}
+		e := newEvent(EventOrderReceived, o)
+		body, err = json.Marshal(e)
+		if err != nil {
+			slog.Error("marshal event", "error", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		if err := p.Produce(&kafka.Message{
 			TopicPartition: kafka.TopicPartition{Topic: &topic, Partition: kafka.PartitionAny},
 			Value:          body,
@@ -106,5 +122,25 @@ func order(p *kafka.Producer) http.HandlerFunc {
 			return
 		}
 		w.WriteHeader(http.StatusAccepted)
+	}
+}
+
+func validatePayload(b []byte) (Order, error) {
+	var o Order
+	if err := json.Unmarshal(b, &o); err != nil {
+		return Order{}, err
+	}
+	if !o.IsValid() {
+		return Order{}, ErrInvalidOrder
+	}
+	return o, nil
+}
+
+func newEvent(name string, body any) Event {
+	return Event{
+		ID:        uuid.New().String(),
+		Name:      name,
+		TimeStamp: time.Now().UTC().Format(time.RFC3339),
+		Body:      body,
 	}
 }
