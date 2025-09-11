@@ -1,1 +1,0 @@
-msg1:{ "id": "XYZ00000004", "name": "notification.pending", "timestamp": "2023-03-20T12:34:56Z", "body": { "orderId": "ABC1234567890", "channel": "email", "receiver": "customer@example.com" } }

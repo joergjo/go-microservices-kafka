@@ -1,6 +1,11 @@
 package main
 
-import "errors"
+import (
+	"errors"
+	"time"
+
+	"github.com/google/uuid"
+)
 
 var ErrInvalidOrder = errors.New("invalid order")
 
@@ -8,11 +13,20 @@ const (
 	EventOrderReceived = "order.received"
 )
 
-type Event struct {
+type OrderReceived struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	TimeStamp string `json:"timestamp"`
-	Body      any    `json:"body"`
+	Body      Order  `json:"body"`
+}
+
+func NewOrderReceived(o Order) OrderReceived {
+	return OrderReceived{
+		ID:        uuid.New().String(),
+		Name:      EventOrderReceived,
+		TimeStamp: time.Now().UTC().Format(time.RFC3339),
+		Body:      o,
+	}
 }
 
 type Order struct {

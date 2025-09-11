@@ -6,35 +6,32 @@ docker compose up -d
 # Sleep for 5 seconds to allow Kafka to start
 sleep 5
 
-# Create "order-received" topic
-docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic order-received
+# Create "OrderReceived" topic with a 3 day retention
+docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic OrderReceived --config retention.ms=259200000
 
 # Verify topic creation
-docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic order-received
+docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic OrderReceived
 
-# Update order-received topic configuration and set retention to 3 days
-docker exec broker /opt/kafka/bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name order-received --alter --add-config retention.ms=259200000
-
-# Create "order-confirmed" topic with a 3 day retention
-docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic order-confirmed --config retention.ms=259200000
+# Create "OrderConfirmed" topic with a 3 day retention
+docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic OrderConfirmed --config retention.ms=259200000
 
 # Verify topic creation
-docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic order-confirmed
+docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic OrderConfirmed
 
-# Create order-ready topic with a 3 day retention
-docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic order-ready --config retention.ms=259200000
+# Create DeadLetterQueue topic with a 3 day retention
+docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic OrderReady --config retention.ms=259200000
 
 # Verify topic creation
-docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic order-ready
+docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic OrderReady
 
 # Create a notification topic with a 3 day retention
-docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic notification --config retention.ms=259200000
+docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic Notification --config retention.ms=259200000
 
 # Verify topic creation
-docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic notification
+docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic Notification
 
-# Create an error topic with a 3 day retention
-docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic error --config retention.ms=259200000
+# Create an DeadLetterQueue topic with a 3 day retention
+docker exec broker /opt/kafka/bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --topic DeadLetterQueue --config retention.ms=259200000
 
 # Verify topic creation
-docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic error
+docker exec broker /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server localhost:9092 --topic DeadLetterQueue

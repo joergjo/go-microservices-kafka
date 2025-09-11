@@ -1,4 +1,4 @@
-module githubc.om/joergjo/go-microservces-kafka/order/service
+module github.com/joergjo/go-microservces-kafka/order/service
 
 go 1.25.1
 
